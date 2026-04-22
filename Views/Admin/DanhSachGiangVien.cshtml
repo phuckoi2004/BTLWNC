@@ -1,0 +1,77 @@
+@model List<BTLWNC.Models.GiangVien>
+@{
+    ViewData["Title"] = "Quản lý Giảng viên";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-chalkboard-teacher me-2 text-info"></i>Quản lý Giảng viên</h4>
+    <a asp-action="ThemGiangVien" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Thêm giảng viên</a>
+</div>
+@Html.Partial("_LastVisit")
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="tuKhoa" class="form-control" placeholder="Tìm theo tên, mã giảng viên..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i>Tìm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-info">
+                <tr>
+                    <th>Mã GV</th>
+                    <th>Tên giảng viên</th>
+                    <th>Email</th>
+                    <th>Khoa</th>
+                    <th class="text-center">Số lớp phụ trách</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var gv in Model)
+            {
+                <tr>
+                    <td><span class="badge bg-info text-dark fw-normal">@gv.MaGV</span></td>
+                    <td class="fw-semibold">@gv.TenGV</td>
+                    <td><small>@gv.Email</small></td>
+                    <td>@gv.Khoa?.TenKhoa</td>
+                    <td class="text-center"><span class="badge bg-primary">@gv.LopHocs.Count</span></td>
+                    <td class="text-center">
+                        <a asp-action="SuaGiangVien" asp-route-id="@gv.Id" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="xoaGV(@gv.Id,'@gv.TenGV')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function xoaGV(id, ten) {
+        if (!confirm(`Xóa giảng viên "${ten}"?`)) return;
+        const res = await fetch('/Admin/XoaGiangVien', {
+            method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + id
+        });
+        const d = await res.json();
+        if (d.ok) { hienToast('Đã xóa!', 'success'); setTimeout(() => location.reload(), 800); }
+        else hienToast('Xóa thất bại!', 'danger');
+    }
+</script>
+}

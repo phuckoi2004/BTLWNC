@@ -1,0 +1,89 @@
+﻿@model List<BTLWNC.Models.Khoa>
+@{
+    ViewData["Title"] = "Quản lý Khoa";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-building me-2 text-danger"></i>Quản lý Khoa</h4>
+    <a asp-action="ThemKhoa" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Thêm khoa
+    </a>
+</div>
+@Html.Partial("_LastVisit")
+<!-- Search / filter -->
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body">
+        <form method="get" asp-action="DanhSachKhoa" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Tìm kiếm</label>
+                <input type="text" name="tuKhoa" value="@(ViewBag.TuKhoa ?? "")" class="form-control" placeholder="Tìm mã hoặc tên khoa, mô tả..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-1"></i>Tìm kiếm
+                </button>
+                <a asp-action="DanhSachKhoa" class="btn btn-outline-secondary ms-1">
+                    <i class="fas fa-undo me-1"></i>Đặt lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-danger">
+                    <tr>
+                        <th>Mã khoa</th>
+                        <th>Tên khoa</th>
+                        <th>Mô tả</th>
+                        <th class="text-center">Số GV</th>
+                        <th class="text-center">Số HP</th>
+                        <th class="text-center">Số SV</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var k in Model)
+                    {
+                        <tr>
+                            <td><span class="badge bg-danger fw-normal">@k.MaKhoa</span></td>
+                            <td class="fw-semibold">@k.TenKhoa</td>
+                            <td><small class="text-muted">@k.MoTa</small></td>
+                            <td class="text-center"><span class="badge bg-info text-dark">@k.GiangViens.Count</span></td>
+                            <td class="text-center"><span class="badge bg-success">@k.HocPhans.Count</span></td>
+                            <td class="text-center"><span class="badge bg-primary">@k.SinhViens.Count</span></td>
+                            <td class="text-center">
+                                <a asp-action="SuaKhoa" asp-route-id="@k.Id" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger" onclick="xoaKhoa(@k.Id, '@k.TenKhoa')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function xoaKhoa(id, ten) {
+            if (!confirm(`Xóa khoa "${ten}"?\nCảnh báo: Sẽ ảnh hưởng đến giảng viên và học phần liên quan.`)) return;
+            const res = await fetch('/Admin/XoaKhoa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + id
+            });
+            const data = await res.json();
+            if (data.ok) { hienToast('Đã xóa khoa!', 'success'); setTimeout(() => location.reload(), 800); }
+            else hienToast('Xóa thất bại! Có thể còn dữ liệu liên quan.', 'danger');
+        }
+    </script>
+}

@@ -1,0 +1,213 @@
+@model BTLWNC.ViewModels.QuenMatKhauViewModel
+@{
+    ViewData["Title"] = "Quên mật khẩu";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quên mật khẩu</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-reset {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+        }
+
+        .logo-area {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 16px 16px 0 0;
+            padding: 1.5rem;
+        }
+
+        .role-tab {
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 10px;
+            transition: all .25s;
+            border: 2px solid #dee2e6;
+            text-align: center;
+        }
+
+            .role-tab.active-sv {
+                border-color: #0d6efd;
+                background: #e8f0fe;
+                color: #0d6efd;
+            }
+
+            .role-tab.active-adm {
+                border-color: #dc3545;
+                background: #fde8e8;
+                color: #dc3545;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-5">
+                <div class="card card-reset">
+                    <div class="logo-area text-center text-white">
+                        <i class="fas fa-key fa-2x mb-1"></i>
+                        <h5 class="mb-0 fw-bold">Đặt lại mật khẩu</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="QuenMatKhau" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <!-- Chọn loại tài khoản -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold mb-2">Loại tài khoản</label>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <div class="role-tab active-sv" id="tab-sv" onclick="chonLoai('SinhVien')">
+                                            <i class="fas fa-user-graduate me-1"></i>
+                                            <span class="fw-semibold small">Sinh viên</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="role-tab" id="tab-adm" onclick="chonLoai('Admin')">
+                                            <i class="fas fa-shield-alt me-1"></i>
+                                            <span class="fw-semibold small">Quản trị viên</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" asp-for="LoaiTaiKhoan" id="inputLoai" value="SinhVien" />
+                            </div>
+
+                            <!-- Họ tên -->
+                            <div class="mb-3">
+                                <label asp-for="HoTen" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input asp-for="HoTen" class="form-control" placeholder="Nhập họ và tên..." />
+                                </div>
+                                <span asp-validation-for="HoTen" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Mã đăng nhập -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" id="lblMa">
+                                    <i class="fas fa-id-card me-1"></i>Mã sinh viên
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-id-card" id="iconMa"></i></span>
+                                    <input asp-for="MaDangNhap" class="form-control" id="inputMa"
+                                           placeholder="Nhập mã sinh viên..." />
+                                </div>
+                                <span asp-validation-for="MaDangNhap" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Mật khẩu mới -->
+                            <div class="mb-3">
+                                <label asp-for="MatKhauMoi" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input asp-for="MatKhauMoi" class="form-control" placeholder="Tối thiểu 8 ký tự" />
+                                </div>
+                                <span asp-validation-for="MatKhauMoi" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Nhập lại mật khẩu -->
+                            <div class="mb-3">
+                                <label asp-for="NhapLaiMatKhauMoi" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input asp-for="NhapLaiMatKhauMoi" class="form-control" placeholder="Nhập lại mật khẩu..." />
+                                </div>
+                                <span asp-validation-for="NhapLaiMatKhauMoi" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Captcha -->
+                            <div class="mb-3">
+                                <label asp-for="Captcha" class="form-label fw-semibold"></label>
+                                <div class="d-flex gap-2 align-items-center mb-2">
+                                    <img src="@Url.Action("Captcha", "Account")" id="imgCaptcha"
+                                         style="border-radius:6px; cursor:pointer; height:40px;"
+                                         title="Click để tải lại" onclick="taiLaiCaptcha()" />
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="taiLaiCaptcha()">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                                <input asp-for="Captcha" class="form-control" placeholder="Nhập mã captcha..." />
+                                <span asp-validation-for="Captcha" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Lỗi chung -->
+                            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null)
+                            {
+                                <div class="alert alert-danger py-2">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    @ViewData.ModelState[""].Errors[0].ErrorMessage
+                                </div>
+                            }
+
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-warning fw-semibold btn-lg">
+                                    <i class="fas fa-save me-2"></i>Đặt lại mật khẩu
+                                </button>
+                            </div>
+
+                            <div class="text-center">
+                                <a asp-action="DangNhap" class="text-decoration-none small">
+                                    <i class="fas fa-arrow-left me-1"></i>Quay lại đăng nhập
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function taiLaiCaptcha() {
+            document.getElementById('imgCaptcha').src = '@Url.Action("Captcha", "Account")?' + Date.now();
+        }
+        function chonLoai(loai) {
+            document.getElementById('inputLoai').value = loai;
+            const tabSV  = document.getElementById('tab-sv');
+            const tabAdm = document.getElementById('tab-adm');
+            const lblMa  = document.getElementById('lblMa');
+            const inputMa = document.getElementById('inputMa');
+            const iconMa  = document.getElementById('iconMa');
+            if (loai === 'SinhVien') {
+                tabSV.className  = 'role-tab active-sv';
+                tabAdm.className = 'role-tab';
+                lblMa.innerHTML  = '<i class="fas fa-id-card me-1"></i>Mã sinh viên';
+                iconMa.className = 'fas fa-id-card';
+                inputMa.placeholder = 'Nhập mã sinh viên...';
+            } else {
+                tabSV.className  = 'role-tab';
+                tabAdm.className = 'role-tab active-adm';
+                lblMa.innerHTML  = '<i class="fas fa-shield-alt me-1"></i>Mã quản trị viên';
+                iconMa.className = 'fas fa-shield-alt';
+                inputMa.placeholder = 'Nhập mã quản trị viên...';
+            }
+        }
+        const loaiHienTai = document.getElementById('inputLoai').value;
+        if (loaiHienTai === 'Admin') chonLoai('Admin');
+    </script>
+</body>
+</html>

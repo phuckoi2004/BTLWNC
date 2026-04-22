@@ -1,0 +1,105 @@
+@model BTLWNC.Models.Users
+@{
+    ViewData["Title"] = "Trang chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row g-4 mb-4">
+    <!-- Chào mừng -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="background:linear-gradient(135deg,#1e3c72,#2a5298); color:white; border-radius:12px;">
+            <div class="card-body py-4 px-4">
+                <h4 class="mb-1">
+                    <i class="fas fa-hand-wave me-2"></i>
+                    Chào mừng <strong>@Model?.HoTen</strong> đến với Hệ thống Đăng ký Học phần Trực tuyến!
+                </h4>
+                <p class="mb-0 opacity-75">
+                    <i class="fas fa-id-card me-1"></i>Mã SV: <strong>@Model?.MaSV</strong> &nbsp;|&nbsp;
+                    <i class="fas fa-building me-1"></i>Khoa: <strong>@(Model?.Khoa?.TenKhoa ?? "Chưa cập nhật")</strong> &nbsp;|&nbsp;
+                    <i class="fas fa-calendar-alt me-1"></i>Học kỳ: <strong>@ViewBag.HocKyHienTai</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ thống kê -->
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+            <div class="card-body py-4">
+                <i class="fas fa-book fa-2x text-primary mb-2"></i>
+                <h2 class="fw-bold text-primary">@ViewBag.SoHocPhanDaDangKy</h2>
+                <p class="text-muted mb-0">Học phần đã đăng ký</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+            <div class="card-body py-4">
+                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                <h2 class="fw-bold text-warning">@ViewBag.TongTinChi</h2>
+                <p class="text-muted mb-0">Tín chỉ đã đăng ký / @ViewBag.SoTinChiToiDa tối đa</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius:12px;">
+            <div class="card-body py-4">
+                <i class="fas fa-calendar-check fa-2x text-success mb-2"></i>
+                <h2 class="fw-bold text-success">@Model?.SoLanTruyCap</h2>
+                <p class="text-muted mb-0">Lần truy cập hệ thống</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Các chức năng chính -->
+<div class="row g-3">
+    <div class="col-md-3">
+        <a asp-controller="SinhVien" asp-action="DanhSachHocPhan" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 card-hover" style="border-radius:12px; transition:.2s;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                    <h6 class="fw-bold">Đăng ký học phần</h6>
+                    <small class="text-muted">Tra cứu và đăng ký môn học</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="SinhVien" asp-action="HocPhanDaDangKy" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 card-hover" style="border-radius:12px; transition:.2s;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-list-check fa-3x text-success mb-3"></i>
+                    <h6 class="fw-bold">Danh sách học phần</h6>
+                    <small class="text-muted">Xem và huỷ học phần đã đăng ký</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="SinhVien" asp-action="LichHocTuan" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 card-hover" style="border-radius:12px; transition:.2s;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-calendar-week fa-3x text-warning mb-3"></i>
+                    <h6 class="fw-bold">Lịch học hàng tuần</h6>
+                    <small class="text-muted">Xem thời khoá biểu theo tuần</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="SinhVien" asp-action="KetQuaHocTap" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 card-hover" style="border-radius:12px; transition:.2s;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                    <h6 class="fw-bold">Kết quả học tập</h6>
+                    <small class="text-muted">Xem bảng điểm & GPA</small>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.12) !important; }
+</style>

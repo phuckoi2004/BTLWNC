@@ -1,0 +1,101 @@
+@model List<BTLWNC.Models.LopHoc>
+@{
+    ViewData["Title"] = "Quản lý Lớp học";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-door-open me-2 text-warning"></i>Quản lý Lớp học</h4>
+    <a asp-action="ThemLopHoc" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Thêm lớp học</a>
+</div>
+@Html.Partial("_LastVisit")
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="tuKhoa" class="form-control" placeholder="Tìm theo mã lớp, tên lớp..." />
+            </div>
+            <div class="col-md-3">
+                <select name="hocPhanId" asp-items="ViewBag.DanhSachHocPhan" class="form-select">
+                    <option value="">-- Tất cả học phần --</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i>Tìm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-warning">
+                <tr>
+                    <th>Mã lớp</th>
+                    <th>Học phần</th>
+                    <th>Giảng viên</th>
+                    <th>Hình thức</th>
+                    <th class="text-center">Sĩ số</th>
+                    <th class="text-center">Chỗ còn</th>
+                    <th class="text-center">Lịch học</th>
+                    <th class="text-center">Đã ĐK</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var lop in Model)
+            {
+                <tr>
+                    <td><span class="badge bg-warning text-dark fw-normal">@lop.MaLop</span></td>
+                    <td>
+                        <div class="fw-semibold">@lop.HocPhan?.TenHP</div>
+                        <small class="text-muted">@lop.HocPhan?.MaHP</small>
+                    </td>
+                    <td>@lop.GiangVien?.TenGV</td>
+                    <td><span class="badge bg-secondary">@lop.HinhThuc</span></td>
+                    <td class="text-center">@lop.SoSVHienTai / @lop.SoSVMax</td>
+                    <td class="text-center">
+                        <span class="badge @(lop.ConChoTrong ? "bg-success" : "bg-danger")">
+                            @lop.SoChoConTrong
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-info text-dark">@lop.LichHocs.Count lịch</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-primary">@lop.DangKys.Count(d => d.TrangThai == "Đã đăng ký")</span>
+                    </td>
+                    <td class="text-center">
+                        <a asp-action="SuaLopHoc" asp-route-id="@lop.Id" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a asp-action="DanhSachLichHoc" asp-route-lopHocId="@lop.Id" class="btn btn-sm btn-outline-info me-1" title="Xem lịch">
+                            <i class="fas fa-calendar"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="xoaLop(@lop.Id, '@lop.MaLop')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function xoaLop(id, ma) {
+        if (!confirm(`Xóa lớp "${ma}"?`)) return;
+        const res = await fetch('/Admin/XoaLopHoc', {
+            method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'id=' + id
+        });
+        const d = await res.json();
+        if (d.ok) { hienToast('Đã xóa lớp học!', 'success'); setTimeout(() => location.reload(), 800); }
+        else hienToast('Xóa thất bại!', 'danger');
+    }
+</script>
+}

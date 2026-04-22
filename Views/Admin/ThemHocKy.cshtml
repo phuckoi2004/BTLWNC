@@ -1,0 +1,63 @@
+@model BTLWNC.Models.HocKy
+@{
+    bool laThemMoi = Model.Id == 0;
+    ViewData["Title"] = laThemMoi ? "Thêm học kỳ" : "Sửa học kỳ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-header bg-warning text-dark fw-bold" style="border-radius:12px 12px 0 0;">
+        <i class="fas fa-@(laThemMoi ? "plus" : "edit") me-2"></i>@ViewData["Title"]
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="@(laThemMoi ? "ThemHocKy" : "SuaHocKy")" method="post">
+            @Html.AntiForgeryToken()
+            @if (!laThemMoi) { <input type="hidden" asp-for="Id" /> }
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="MaHocKy" class="form-label fw-semibold"></label>
+                    <input asp-for="MaHocKy" class="form-control" placeholder="VD: HK20251" />
+                    <span asp-validation-for="MaHocKy" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="TenHocKy" class="form-label fw-semibold"></label>
+                    <input asp-for="TenHocKy" class="form-control" placeholder="VD: Học kỳ 1 năm 2025" />
+                    <span asp-validation-for="TenHocKy" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="NgayBatDau" class="form-label fw-semibold"></label>
+                    <input asp-for="NgayBatDau" type="date" class="form-control" />
+                    <span asp-validation-for="NgayBatDau" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="NgayKetThuc" class="form-label fw-semibold"></label>
+                    <input asp-for="NgayKetThuc" type="date" class="form-control" />
+                    <span asp-validation-for="NgayKetThuc" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="SoTinChiToiThieu" class="form-label fw-semibold"></label>
+                    <input asp-for="SoTinChiToiThieu" type="number" class="form-control" min="0" max="20" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="SoTinChiToiDa" class="form-label fw-semibold"></label>
+                    <input asp-for="SoTinChiToiDa" type="number" class="form-control" min="1" max="30" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check form-switch ms-2 mb-2">
+                        <input asp-for="DangHoatDong" type="checkbox" class="form-check-input" role="switch" id="switchHD" />
+                        <label asp-for="DangHoatDong" class="form-check-label fw-semibold" for="switchHD">Đang hoạt động (mở đăng ký)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-warning text-dark fw-semibold"><i class="fas fa-save me-1"></i>Lưu</button>
+                <a asp-action="DanhSachHocKy" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>

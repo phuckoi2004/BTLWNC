@@ -1,0 +1,104 @@
+@model List<BTLWNC.Models.Users>
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-user-graduate me-2 text-primary"></i>Quản lý Sinh viên</h4>
+    <a asp-action="ThemSinhVien" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Thêm sinh viên
+    </a>
+</div>
+@Html.Partial("_LastVisit")
+<!-- Tìm kiếm -->
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tìm theo tên, mã SV, email..." />
+            </div>
+            <div class="col-md-3">
+                <select name="khoaId" asp-items="ViewBag.DanhSachKhoa" class="form-select">
+                    <option value="">-- Tất cả khoa --</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>Tìm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã SV</th>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>Khoa</th>
+                    <th>Lớp HC</th>
+                    <th class="text-center">Tín chỉ</th>
+                    <th class="text-center">Lần truy cập</th>
+                    <th>Ngày tạo</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var sv in Model)
+            {
+                <tr>
+                    <td><span class="badge bg-secondary fw-normal">@sv.MaSV</span></td>
+                    <td class="fw-semibold">@sv.HoTen</td>
+                    <td><small>@sv.Email</small></td>
+                    <td><small>@sv.Khoa?.TenKhoa</small></td>
+                    <td><small>@sv.LopHanhChinh</small></td>
+                    <td class="text-center"><span class="badge bg-info text-dark">@sv.TongTinChiHienTai</span></td>
+                    <td class="text-center"><span class="badge bg-primary">@sv.SoLanTruyCap</span></td>
+                    <td><small>@sv.NgayTao.ToString("dd/MM/yyyy")</small></td>
+                    <td class="text-center">
+                        <a asp-action="SuaSinhVien" asp-route-id="@sv.Id" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="xoa('@sv.Id', '@sv.HoTen')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Show native browser confirmation (matches screenshot). If confirmed, send POST to delete.
+    async function xoa(id, ten) {
+        const confirmed = confirm(`Xóa sinh viên "${ten}"?`);
+        if (!confirmed) return;
+
+        try {
+            const res = await fetch('/Admin/XoaSinhVien', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + encodeURIComponent(id)
+            });
+            const data = await res.json();
+            if (data.ok) {
+                // success: reload to update list
+                location.reload();
+            } else {
+                alert('Xóa thất bại: ' + (data.msg || 'Lỗi không xác định'));
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Lỗi mạng khi xóa sinh viên.');
+        }
+    }
+</script>
+}

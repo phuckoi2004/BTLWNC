@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Đăng Ký Học Phần</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+
+    @using System.Security.Claims
+    @{
+        var userId = User.Identity?.IsAuthenticated == true
+            ? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            : null;
+        var hoTen = User.Identity?.IsAuthenticated == true
+            ? User.FindFirst(ClaimTypes.Name)?.Value
+            : null;
+        var role = User.Identity?.IsAuthenticated == true
+            ? User.FindFirst(ClaimTypes.Role)?.Value
+            : null;
+        var isAdmin = role == "Admin";
+        var isSinhVien = role == "SinhVien";
+    }
+
+    @if (userId != null)
+    {
+        <!-- ── NAVBAR ── -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="/">
+                    <i class="fas fa-graduation-cap me-2"></i>ĐK Học Phần
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navMenu">
+                    <ul class="navbar-nav me-auto">
+                        @if (isSinhVien)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="SinhVien" asp-action="TrangChu">
+                                    <i class="fas fa-home me-1"></i>Trang chủ
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="SinhVien" asp-action="DanhSachHocPhan">
+                                    <i class="fas fa-book me-1"></i>Đăng ký học phần
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="SinhVien" asp-action="HocPhanDaDangKy">
+                                    <i class="fas fa-list-check me-1"></i>Học phần đã đăng ký
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="fas fa-calendar me-1"></i>Lịch học
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="SinhVien" asp-action="LichHocTuan">Lịch học theo tuần</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="SinhVien" asp-action="KetQuaHocTap">
+                                    <i class="fas fa-chart-bar me-1"></i>Kết quả học tập
+                                </a>
+                            </li>
+                        }
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Index">
+                                    <i class="fas fa-tachometer-alt me-1"></i>Tổng quan
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="fas fa-users me-1"></i>Quản lý
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachSinhVien"><i class="fas fa-user-graduate me-2"></i>Sinh viên</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachGiangVien"><i class="fas fa-chalkboard-teacher me-2"></i>Giảng viên</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachKhoa"><i class="fas fa-building me-2"></i>Khoa</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachHocKy"><i class="fas fa-calendar-alt me-2"></i>Học kỳ</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachHocPhan"><i class="fas fa-book me-2"></i>Học phần</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachTienQuyet"><i class="fas fa-link me-2"></i>Học phần tiền quyết</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachLopHoc"><i class="fas fa-door-open me-2"></i>Lớp học</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachLichHoc"><i class="fas fa-clock me-2"></i>Lịch học</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachDangKy"><i class="fas fa-clipboard-list me-2"></i>Đăng ký</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="DanhSachKetQua"><i class="fas fa-star me-2"></i>Kết quả học tập</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="PhanQuyen"><i class="fas fa-shield-alt me-2"></i>Phân quyền & Quản lý người dùng </a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Thông tin người dùng -->
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>
+                                <span class="badge bg-light text-primary me-1">@(isAdmin ? "Admin" : "SV")</span>
+                                @hoTen
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (isSinhVien)
+                                {
+                                    <li><a class="dropdown-item" asp-controller="SinhVien" asp-action="ThongTin"><i class="fas fa-user-edit me-2"></i>Thông tin cá nhân</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li>
+                                    <a class="dropdown-item text-danger" asp-controller="Account" asp-action="DangXuat">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+
+    <!-- ── NỘI DUNG CHÍNH ── -->
+    <main class="@(userId != null ? "container-fluid py-4 px-4" : "")">
+        @if (TempData["ThanhCong"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["ThanhCong"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Loi"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

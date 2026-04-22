@@ -1,0 +1,331 @@
+@model List<BTLWNC.Models.Users>
+@{
+    ViewData["Title"] = "Phân quyền & Quản lý người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">
+        <i class="fas fa-shield-alt me-2 text-warning"></i>Phân quyền & Quản lý người dùng
+    </h4>
+</div>
+
+@if (TempData["ThanhCong"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle me-2"></i>@TempData["ThanhCong"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Tìm kiếm / lọc -->
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control"
+                       placeholder="Tìm theo tên, mã SV, mã QTV, email..." />
+            </div>
+            <div class="col-md-3">
+                <select name="role" class="form-select">
+                    <option value="">-- Tất cả vai trò --</option>
+                    <option value="SinhVien" selected="@(ViewBag.Role == "SinhVien" ? "selected" : null)">Sinh viên</option>
+                    <option value="Admin" selected="@(ViewBag.Role == "Admin" ? "selected" : null)">Quản trị viên</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                    <i class="fas fa-search me-1"></i>Tìm
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="PhanQuyen" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-sync me-1"></i>Xóa lọc
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng người dùng -->
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-warning">
+                    <tr>
+                        <th>Vai trò</th>
+                        <th>Mã SV</th>
+                        <th>Mã QTV</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Số ĐT</th>
+                        <th>Lớp HC / Khoa</th>
+                        <th class="text-center">Tín chỉ</th>
+                        <th class="text-center">Truy cập</th>
+                        <th>Lần cuối</th>
+                        <th>Ngày tạo</th>
+                        <th class="text-center">Đổi quyền</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr id="row-@u.Id">
+                            <!-- Vai trò -->
+                            <td id="role-@u.Id">
+                                @if (u.Role == "Admin")
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-shield-alt me-1"></i>Admin
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-user-graduate me-1"></i>Sinh viên
+                                    </span>
+                                }
+                            </td>
+                            <!-- Mã SV -->
+                            <td>
+                                @if (!string.IsNullOrEmpty(u.MaSV))
+                                {
+                                    <span class="badge bg-secondary fw-normal">@u.MaSV</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <!-- Mã QTV -->
+                            <td>
+                                @if (!string.IsNullOrEmpty(u.MaAdmin))
+                                {
+                                    <span class="badge bg-warning text-dark fw-normal">@u.MaAdmin</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <!-- Họ tên -->
+                            <td class="fw-semibold">@u.HoTen</td>
+                            <!-- Email -->
+                            <td><small>@u.Email</small></td>
+                            <!-- SĐT -->
+                            <td><small>@(u.SoDienThoai ?? "—")</small></td>
+                            <!-- Lớp / Khoa -->
+                            <td>
+                                <small>
+                                    @(u.LopHanhChinh ?? "—")
+                                    @if (u.Khoa != null)
+                                    {
+                                        <br />
+                                
+                                        <span class="text-muted">@u.Khoa.TenKhoa</span>
+                                    }
+                                </small>
+                            </td>
+                            <!-- Tín chỉ -->
+                            <td class="text-center">
+                                <span class="badge bg-info text-dark">@u.TongTinChiHienTai</span>
+                            </td>
+                            <!-- Truy cập -->
+                            <td class="text-center">
+                                <span class="badge bg-primary">@u.SoLanTruyCap</span>
+                            </td>
+                            <!-- Lần cuối -->
+                            <td>
+                                <small class="text-muted">
+                                    @(u.LanTruyCapCuoi?.ToString("dd/MM/yy HH:mm") ?? "Chưa đăng nhập")
+                                </small>
+                            </td>
+                            <!-- Ngày tạo -->
+                            <td><small>@u.NgayTao.ToString("dd/MM/yyyy")</small></td>
+                            <!-- Đổi quyền -->
+                            <td class="text-center">
+                                @if (u.Role == "SinhVien")
+                                {
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            onclick="doiRole('@u.Id','Admin','@u.HoTen')"
+                                            title="Nâng lên Admin">
+                                        <i class="fas fa-arrow-up me-1"></i>→ Admin
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-success"
+                                            onclick="doiRole('@u.Id','SinhVien','@u.HoTen')"
+                                            title="Hạ xuống Sinh viên">
+                                        <i class="fas fa-arrow-down me-1"></i>→ SV
+                                    </button>
+                                }
+                            </td>
+                            <!-- Sửa / Xóa -->
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary me-1"
+                                        title="Sửa thông tin"
+                                        onclick="moModalSua('@u.Id','@u.HoTen','@u.Email','@(u.SoDienThoai ?? "")','@(u.LopHanhChinh ?? "")')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        title="Xóa người dùng"
+                                        onclick="xoaNguoiDung('@u.Id','@u.HoTen')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer text-muted small">
+        Tổng: <strong>@Model.Count</strong> người dùng
+        &nbsp;|&nbsp; Sinh viên: <strong>@Model.Count(u => u.Role == "SinhVien")</strong>
+        &nbsp;|&nbsp; Admin: <strong>@Model.Count(u => u.Role == "Admin")</strong>
+    </div>
+</div>
+
+<!-- ===== MODAL SỬA THÔNG TIN ===== -->
+<div class="modal fade" id="modalSua" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:12px;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-edit me-2"></i>Sửa thông tin người dùng
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="SuaNguoiDung" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="suaId" name="Id" />
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Họ và tên <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="suaHoTen" name="HoTen"
+                                   class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" id="suaEmail" name="Email"
+                                   class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input type="text" id="suaSoDT" name="SoDienThoai"
+                                   class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Lớp hành chính</label>
+                            <input type="text" id="suaLop" name="LopHanhChinh"
+                                   class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mật khẩu mới</label>
+                            <input type="password" name="MatKhauMoi" class="form-control"
+                                   placeholder="Để trống = giữ nguyên mật khẩu cũ" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL XÁC NHẬN XÓA ===== -->
+<div class="modal fade" id="modalXoa" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:12px;">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-trash me-2"></i>Xác nhận xóa
+                </h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc muốn xóa người dùng <strong id="tenXoa"></strong>?
+                <br><small class="text-danger">Hành động này không thể hoàn tác.</small>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-danger" id="btnXoa">
+                    <i class="fas fa-trash me-1"></i>Xóa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const modalSua = new bootstrap.Modal(document.getElementById('modalSua'));
+        const modalXoa = new bootstrap.Modal(document.getElementById('modalXoa'));
+        let idXoa = null;
+
+        // Mở modal sửa — điền dữ liệu vào form
+        function moModalSua(id, hoTen, email, soDT, lopHC) {
+            document.getElementById('suaId').value    = id;
+            document.getElementById('suaHoTen').value = hoTen;
+            document.getElementById('suaEmail').value = email;
+            document.getElementById('suaSoDT').value  = soDT;
+            document.getElementById('suaLop').value   = lopHC;
+            // Xóa ô mật khẩu mỗi lần mở
+            document.querySelector('[name="MatKhauMoi"]').value = '';
+            modalSua.show();
+        }
+
+        // Mở modal xóa
+        function xoaNguoiDung(id, ten) {
+            idXoa = id;
+            document.getElementById('tenXoa').textContent = ten;
+            modalXoa.show();
+        }
+
+        // Xác nhận xóa
+        document.getElementById('btnXoa').addEventListener('click', async function () {
+            modalXoa.hide();
+            const res = await fetch('/Admin/XoaNguoiDung', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + encodeURIComponent(idXoa)
+            });
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById('row-' + idXoa)?.remove();
+            } else {
+                alert('Xóa thất bại: ' + (data.msg || 'Lỗi không xác định'));
+            }
+        });
+
+        // Đổi quyền
+        async function doiRole(userId, roleM, ten) {
+            if (!confirm(`Đổi quyền của "${ten}" thành "${roleM}"?`)) return;
+            const res = await fetch('/Admin/DoiRole', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `userId=${encodeURIComponent(userId)}&role=${encodeURIComponent(roleM)}`
+            });
+            const data = await res.json();
+            if (data.ok) location.reload();
+            else alert('Lỗi khi đổi quyền!');
+        }
+    </script>
+}

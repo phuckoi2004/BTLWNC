@@ -1,0 +1,95 @@
+@model List<BTLWNC.Models.HocPhan>
+@{
+    ViewData["Title"] = "Quản lý Học phần";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-book me-2 text-success"></i>Quản lý Học phần</h4>
+    <a asp-action="ThemHocPhan" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Thêm học phần</a>
+</div>
+@Html.Partial("_LastVisit")
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="tuKhoa" class="form-control" placeholder="Tìm tên, mã học phần..." />
+            </div>
+            <div class="col-md-3">
+                <select name="khoaId" asp-items="ViewBag.DanhSachKhoa" class="form-select">
+                    <option value="">-- Tất cả khoa --</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i>Tìm</button>
+                <a asp-action="DanhSachHocPhan" class="btn btn-outline-secondary ms-1"><i class="fas fa-undo"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-success">
+                    <tr>
+                        <th>Mã HP</th>
+                        <th>Tên học phần</th>
+                        <th class="text-center">Tín chỉ</th>
+                        <th>Khoa</th>
+                        <th>Học kỳ</th>
+                        <th>Học phần tiên quyết</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hp in Model)
+                    {
+                        <tr>
+                            <td><span class="badge bg-success fw-normal">@hp.MaHP</span></td>
+                            <td class="fw-semibold">@hp.TenHP</td>
+                            <td class="text-center"><span class="badge bg-info text-dark fs-6">@hp.SoTinChi</span></td>
+                            <td><small>@hp.Khoa?.TenKhoa</small></td>
+                            <td><small>@(hp.HocKy?.TenHocKy ?? "—")</small></td>
+                            <td>
+                                <small class="text-muted">
+                                    @if (hp.HocPhanTienQuyets != null && hp.HocPhanTienQuyets.Any())
+                                    {
+                                        @string.Join(", ", hp.HocPhanTienQuyets.Select(t => t.MonTienQuyet?.TenHP ?? "—"))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success">Không yêu cầu</span>
+                                    }
+                                </small>
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="SuaHocPhan" asp-route-id="@hp.Id" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger" onclick="xoaHP(@hp.Id, '@hp.TenHP')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function xoaHP(id, ten) {
+            if (!confirm(`Xóa học phần "${ten}"?`)) return;
+            const res = await fetch('/Admin/XoaHocPhan', {
+                method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'id=' + id
+            });
+            const d = await res.json();
+            if (d.ok) { hienToast('Đã xóa học phần!', 'success'); setTimeout(() => location.reload(), 800); }
+            else hienToast('Xóa thất bại! Có lớp học liên quan.', 'danger');
+        }
+    </script>
+}

@@ -1,0 +1,245 @@
+﻿@model List<BTLWNC.ViewModels.DanhSachHocPhanViewModel>
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-book-open me-2 text-primary"></i>Đăng ký học phần</h4>
+</div>
+@Html.Partial("_LastVisit")
+<!-- Bộ lọc tìm kiếm -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+    <div class="card-body">
+        <form method="get" asp-action="DanhSachHocPhan" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Tìm kiếm</label>
+                <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tên hoặc mã học phần, mã lớp..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Khoa</label>
+                <select name="khoaId" class="form-select">
+                    <option value="">-- Tất cả khoa --</option>
+                    @foreach (var khoa in (List<BTLWNC.Models.Khoa>)ViewBag.DanhSachKhoa)
+                    {
+                        <option value="@khoa.Id">@khoa.TenKhoa</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-1"></i>Tìm kiếm
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="DanhSachHocPhan" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-undo me-1"></i>Đặt lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng danh sách -->
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-search fa-3x mb-3"></i>
+                <p>Không tìm thấy học phần phù hợp</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Mã lớp</th>
+                            <th>Học phần</th>
+                            <th class="text-center">TC</th>
+                            <th>Giảng viên</th>
+                            <th>Hình thức</th>
+                            <th>Lịch học</th>
+                            <th>Tiên quyết</th>
+                            <th class="text-center">Chỗ còn</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lop in Model)
+                        {
+                            var hasMissingPrereq = lop.TienQuyets != null && lop.TienQuyets.Any(t => t.IsBatBuoc && !t.DaQua);
+                            <tr id="row-@lop.LopHocId">
+                                <td><span class="fw-semibold">@lop.MaLop</span></td>
+                                <td>
+                                    <div class="fw-semibold">@lop.TenHocPhan</div>
+                                    <small class="text-muted">@lop.MaHocPhan</small>
+                                </td>
+                                <td class="text-center"><span class="badge bg-info text-dark">@lop.SoTinChi</span></td>
+                                <td>@lop.TenGiangVien</td>
+                                <td><span class="badge bg-secondary">@lop.HinhThuc</span></td>
+                                <td>
+                                    @foreach (var lh in lop.LichHocs)
+                                    {
+                                        <div class="small mb-1">
+                                            <span class="badge @(lh.TrangThai == "Nghỉ" ? "bg-danger" : lh.TrangThai == "Học bù" ? "bg-warning text-dark" : "bg-success") me-1">@lh.TrangThai</span>
+                                            <div class="d-inline"> @lh.Thu | Tiết @lh.Tiet | @lh.Ca | P.@lh.Phong</div>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (lop.TienQuyets != null && lop.TienQuyets.Any())
+                                    {
+                                        <div>
+                                            @foreach (var tq in lop.TienQuyets)
+                                            {
+                                                var badgeCls = tq.DaQua ? "bg-success" : (tq.IsBatBuoc ? "bg-danger" : "bg-warning text-dark");
+                                                <span class="badge @badgeCls me-1 mb-1 d-inline-block">@tq.TenHocPhan</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">-</small>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span id="cho-@lop.LopHocId" class="badge @(lop.ConChoTrong ? "bg-success" : "bg-danger") fs-6">
+                                        @lop.SoChoConTrong/@lop.SoSVMax
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (lop.DaDangKy)
+                                    {
+                                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Đã đăng ký</span>
+                                    }
+                                    else if (!lop.ConChoTrong)
+                                    {
+                                        <span class="badge bg-danger">Hết chỗ</span>
+                                    }
+                                    else
+                                    {
+                                        @* Always show register button even if prerequisites exist.
+                                           Server will validate and return an informative message if prerequisites are missing. *@
+                                        <button class="btn btn-sm btn-primary" onclick="dangKyLop(@lop.LopHocId, '@lop.MaLop')" id="btn-@lop.LopHocId">
+                                            <i class="fas fa-plus me-1"></i>Đăng ký
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal xác nhận đăng ký -->
+<div class="modal fade" id="modalXacNhan" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:12px;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-question-circle me-2"></i>Xác nhận đăng ký</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="button" class="btn btn-primary" id="btnXacNhan">
+                    <i class="fas fa-check me-1"></i>Xác nhận đăng ký
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast thông báo -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999">
+    <div id="toastThongBao" class="toast align-items-center text-white border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold" id="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let lopHocIdChon = null;
+        const modal = new bootstrap.Modal(document.getElementById('modalXacNhan'));
+        const toastEl = document.getElementById('toastThongBao');
+        const toastBS = new bootstrap.Toast(toastEl, { delay: 3500 });
+
+        function dangKyLop(lopHocId, maLop) {
+            lopHocIdChon = lopHocId;
+            document.getElementById('modalBody').innerHTML =
+                `<p>Bạn có chắc muốn đăng ký lớp <strong>${maLop}</strong>?</p>`;
+            modal.show();
+        }
+
+        document.getElementById('btnXacNhan').addEventListener('click', async function () {
+            modal.hide();
+            const btn = document.getElementById('btn-' + lopHocIdChon);
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>'; }
+
+            try {
+                const res = await fetch('/SinhVien/DangKyLop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lopHocId: lopHocIdChon })
+                });
+
+                // Nếu response HTTP không OK (404/500...), hiển thị nội dung trả về để debug
+                if (!res.ok) {
+                    const text = await res.text();
+                    console.error('Server error text:', text);
+                    hienToast(`Lỗi máy chủ (${res.status}). Mở console để xem chi tiết.`, 'bg-danger');
+                    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus me-1"></i>Đăng ký'; }
+                    return;
+                }
+
+                // Thử parse JSON; nếu không phải JSON, thông báo rõ ràng
+                let data;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    const txt = await res.text().catch(() => '');
+                    console.error('Invalid JSON response:', txt);
+                    hienToast('Phản hồi không hợp lệ từ server, xem console để biết chi tiết.', 'bg-danger');
+                    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus me-1"></i>Đăng ký'; }
+                    return;
+                }
+
+                if (data.thanhCong) {
+                    hienToast(data.thongBao, 'bg-success');
+                    if (btn) btn.closest('td').innerHTML = '<span class="badge bg-success"><i class="fas fa-check me-1"></i>Đã đăng ký</span>';
+                    const choEl = document.getElementById('cho-' + lopHocIdChon);
+                    if (choEl && data.soChoConLai !== undefined) {
+                        const parts = choEl.textContent.trim().split('/');
+                        choEl.textContent = data.soChoConLai + '/' + parts[1];
+                        if (data.soChoConLai <= 0) choEl.className = 'badge bg-danger fs-6';
+                    }
+                } else {
+                    let msg = data.thongBao || 'Đăng ký thất bại';
+                    if (data.lyDo?.length) msg += '<br><small>' + data.lyDo.join('<br>') + '</small>';
+                    if (data.chiTiet) msg += '<br><small>' + data.chiTiet + '</small>';
+                    hienToast(msg, 'bg-danger');
+                    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus me-1"></i>Đăng ký'; }
+                }
+            } catch (e) {
+                console.error('Fetch error:', e);
+                hienToast('Lỗi kết nối, vui lòng thử lại!', 'bg-danger');
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus me-1"></i>Đăng ký'; }
+            }
+        });
+
+        function hienToast(msg, cls) {
+            toastEl.className = `toast align-items-center text-white border-0 ${cls}`;
+            document.getElementById('toastMsg').innerHTML = msg;
+            toastBS.show();
+        }
+    </script>
+}

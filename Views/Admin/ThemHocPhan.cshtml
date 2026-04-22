@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "Thêm học phần";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-header bg-success text-white fw-bold" style="border-radius:12px 12px 0 0;">
+                <i class="fas fa-plus me-2"></i>Thêm học phần mới
+            </div>
+            <div class="card-body p-4">
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                {
+                    <div class="alert alert-danger">
+                        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div><i class="fas fa-exclamation-circle me-1"></i>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form asp-action="ThemHocPhan" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">
+                                Mã học phần <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="MaHP" value="@ViewBag.MaHP"
+                                   class="form-control" placeholder="VD: IT001" />
+                            @if (ViewData.ModelState["MaHP"]?.Errors.Count > 0)
+                            {
+                                <span class="text-danger small">@ViewData.ModelState["MaHP"].Errors[0].ErrorMessage</span>
+                            }
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">
+                                Tên học phần <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="TenHP" value="@ViewBag.TenHP"
+                                   class="form-control" placeholder="Tên đầy đủ học phần" />
+                            @if (ViewData.ModelState["TenHP"]?.Errors.Count > 0)
+                            {
+                                <span class="text-danger small">@ViewData.ModelState["TenHP"].Errors[0].ErrorMessage</span>
+                            }
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">
+                                Số tín chỉ <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="SoTinChi" value="@(ViewBag.SoTinChi ?? 3)"
+                                   class="form-control" min="1" max="10" />
+                            @if (ViewData.ModelState["SoTinChi"]?.Errors.Count > 0)
+                            {
+                                <span class="text-danger small">@ViewData.ModelState["SoTinChi"].Errors[0].ErrorMessage</span>
+                            }
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">
+                                Khoa <span class="text-danger">*</span>
+                            </label>
+                            <select name="KhoaId" class="form-select" asp-items="ViewBag.DanhSachKhoa">
+                                <option value="">-- Chọn khoa --</option>
+                            </select>
+                            @if (ViewData.ModelState["KhoaId"]?.Errors.Count > 0)
+                            {
+                                <span class="text-danger small">@ViewData.ModelState["KhoaId"].Errors[0].ErrorMessage</span>
+                            }
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Học kỳ</label>
+                            <select name="HocKyId" class="form-select" asp-items="ViewBag.DanhSachHocKy">
+                                <option value="">-- Chọn học kỳ --</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Học phần tiên quyết (nếu có)</label>
+                            <input name="HocPhanTienQuyetText" type="text" class="form-control form-control-sm"
+                                   placeholder="Nhập tên học phần tiên quyết (cách nhau bằng dấu phẩy)"
+                                   style="max-width:600px;"
+                                   value="@(ViewBag.HocPhanTienQuyetText ?? "")" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i>Lưu học phần
+                        </button>
+                        <a asp-action="DanhSachHocPhan" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

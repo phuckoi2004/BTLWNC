@@ -1,0 +1,69 @@
+@model BTLWNC.Models.GiangVien
+@{
+    ViewData["Title"] = "Sửa giảng viên";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-header bg-warning text-dark fw-bold" style="border-radius:12px 12px 0 0;">
+                <i class="fas fa-edit me-2"></i>Sửa giảng viên: @Model.MaGV
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="SuaGiangVien" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Mã giảng viên <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="MaGV" value="@Model.MaGV" class="form-control" />
+                        @if (ViewData.ModelState["MaGV"]?.Errors.Count > 0)
+                        {
+                            <span class="text-danger small">@ViewData.ModelState["MaGV"].Errors[0].ErrorMessage</span>
+                        }
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Tên giảng viên <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="TenGV" value="@Model.TenGV" class="form-control" />
+                        @if (ViewData.ModelState["TenGV"]?.Errors.Count > 0)
+                        {
+                            <span class="text-danger small">@ViewData.ModelState["TenGV"].Errors[0].ErrorMessage</span>
+                        }
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" name="Email" value="@Model.Email" class="form-control" />
+                        @if (ViewData.ModelState["Email"]?.Errors.Count > 0)
+                        {
+                            <span class="text-danger small">@ViewData.ModelState["Email"].Errors[0].ErrorMessage</span>
+                        }
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Khoa <span class="text-danger">*</span>
+                        </label>
+                        <select name="KhoaId" class="form-select" asp-items="ViewBag.DanhSachKhoa">
+                            <option value="">-- Chọn khoa --</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning text-dark fw-semibold">
+                            <i class="fas fa-save me-1"></i>Cập nhật
+                        </button>
+                        <a asp-action="DanhSachGiangVien" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

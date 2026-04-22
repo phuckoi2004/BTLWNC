@@ -1,0 +1,73 @@
+﻿@model List<BTLWNC.Models.HocPhanTienQuyet>
+@{
+    ViewData["Title"] = "Quản lý Học phần tiền quyết";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-link me-2 text-primary"></i>Học phần tiền quyết</h4>
+    <div>
+        <a asp-action="ThemTienQuyet" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Thêm tiền quyết</a>
+    </div>
+</div>
+@Html.Partial("_LastVisit")
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="hocPhanId" asp-items="ViewBag.DanhSachHocPhan" class="form-select">
+                    <option value="">-- Lọc theo học phần --</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Lọc</button>
+                <a asp-action="DanhSachTienQuyet" class="btn btn-outline-secondary ms-1">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Học phần</th>
+                        <th>Tiền quyết</th>
+                        <th class="text-center">Bắt buộc</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td><div class="fw-semibold">@t.HocPhan?.MaHP - @t.HocPhan?.TenHP</div></td>
+                        <td><div>@t.MonTienQuyet?.MaHP - @t.MonTienQuyet?.TenHP</div></td>
+                        <td class="text-center">@((t.IsBatBuoc) ? "Có" : "Không")</td>
+                        <td class="text-center">
+                            <a asp-action="SuaTienQuyet" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-edit"></i></a>
+                            <button class="btn btn-sm btn-outline-danger" onclick="xoa(@t.Id)"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function xoa(id) {
+        if (!confirm('Xóa tiền quyết này?')) return;
+        const res = await fetch('/Admin/XoaTienQuyet', {
+            method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'id=' + id
+        });
+        const d = await res.json();
+        if (d.ok) { hienToast('Đã xóa!', 'success'); setTimeout(() => location.reload(), 600); }
+        else hienToast('Xóa thất bại!', 'danger');
+    }
+</script>
+}

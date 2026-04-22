@@ -1,0 +1,102 @@
+@model BTLWNC.Models.LichHoc
+@{
+    ViewData["Title"] = "Sửa lịch học";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-header bg-warning text-dark fw-bold" style="border-radius:12px 12px 0 0;">
+                <i class="fas fa-edit me-2"></i>Sửa lịch học
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="SuaLichHoc" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" value="@Model.Id" />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Lớp học <span class="text-danger">*</span></label>
+                            <select name="LopHocId" class="form-select" asp-items="ViewBag.DanhSachLopHoc">
+                                <option value="">-- Chọn lớp học --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Thứ <span class="text-danger">*</span></label>
+                            <select name="Thu" class="form-select">
+                                <option value="">-- Chọn thứ --</option>
+                                @foreach (var t in new[] { "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật" })
+                                {
+                                    <option value="@t" selected="@(Model.Thu == t ? "selected" : null)">@t</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Tiết <span class="text-danger">*</span></label>
+                            <select name="Tiet" class="form-select">
+                                <option value="">-- Chọn tiết --</option>
+                                @foreach (var t in new[] { "1-2", "1-3", "3-4", "4-5", "4-6", "6-7", "7-8", "7-9", "9-10", "10-11", "10-12" })
+                                {
+                                    <option value="@t" selected="@(Model.Tiet == t ? "selected" : null)">Tiết @t</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Ca học <span class="text-danger">*</span></label>
+                            <select name="Ca" class="form-select">
+                                <option value="Sáng" selected="@(Model.Ca == "Sáng" ? "selected" : null)">Sáng</option>
+                                <option value="Chiều" selected="@(Model.Ca == "Chiều" ? "selected" : null)">Chiều</option>
+                                <option value="Tối" selected="@(Model.Ca == "Tối" ? "selected" : null)">Tối</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Phòng học <span class="text-danger">*</span></label>
+                            <input type="text" name="Phong" value="@Model.Phong" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Tuần</label>
+                            <input type="number" name="Tuan" value="@Model.Tuan" class="form-control" min="0" />
+                            <div class="form-text">0 = cả học kỳ</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Trạng thái</label>
+                            <select name="TrangThai" class="form-select" id="selTrangThai">
+                                <option value="Bình thường" selected="@(Model.TrangThai == "Bình thường" ? "selected" : null)">Bình thường</option>
+                                <option value="Nghỉ" selected="@(Model.TrangThai == "Nghỉ" ? "selected" : null)">Nghỉ</option>
+                                <option value="Học bù" selected="@(Model.TrangThai == "Học bù" ? "selected" : null)">Học bù</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="nhomHocBu">
+                            <label class="form-label fw-semibold">Ngày học bù</label>
+                            <input type="date" name="NgayHocBu"
+                                   value="@(Model.NgayHocBu?.ToString("yyyy-MM-dd"))"
+                                   class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning text-dark fw-semibold">
+                            <i class="fas fa-save me-1"></i>Cập nhật
+                        </button>
+                        <a asp-action="DanhSachLichHoc" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const sel = document.getElementById('selTrangThai');
+        const nhom = document.getElementById('nhomHocBu');
+        function toggleHocBu() {
+            nhom.style.display = sel.value === 'Học bù' ? 'block' : 'none';
+        }
+        sel.addEventListener('change', toggleHocBu);
+        toggleHocBu();
+    </script>
+}

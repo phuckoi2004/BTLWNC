@@ -1,0 +1,20 @@
+# Build
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# VS Code
+.vscode/
+
+# Environment
+appsettings.Development.json
+
+# Node (nếu có frontend)
+node_modules/
+
+# Logs
+*.log

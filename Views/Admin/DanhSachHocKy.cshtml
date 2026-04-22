@@ -1,0 +1,97 @@
+@model List<BTLWNC.Models.HocKy>
+@{
+    ViewData["Title"] = "Quản lý Học kỳ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-calendar-alt me-2 text-primary"></i>Quản lý Học kỳ</h4>
+    <a asp-action="ThemHocKy" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Thêm học kỳ
+    </a>
+</div>
+@Html.Partial("_LastVisit")
+<!-- Search -->
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body">
+        <form method="get" asp-action="DanhSachHocKy" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Tìm kiếm</label>
+                <input type="text" name="tuKhoa" value="@(ViewBag.TuKhoa ?? "")" class="form-control" placeholder="Tìm mã hoặc tên học kỳ..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-1"></i>Tìm kiếm
+                </button>
+                <a asp-action="DanhSachHocKy" class="btn btn-outline-secondary ms-1">
+                    <i class="fas fa-undo me-1"></i>Đặt lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Mã HK</th>
+                        <th>Tên học kỳ</th>
+                        <th>Ngày bắt đầu</th>
+                        <th>Ngày kết thúc</th>
+                        <th class="text-center">TC tối thiểu</th>
+                        <th class="text-center">TC tối đa</th>
+                        <th class="text-center">Đang hoạt động</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hk in Model)
+                    {
+                        <tr>
+                            <td><span class="badge bg-primary fw-normal">@hk.MaHocKy</span></td>
+                            <td class="fw-semibold">@hk.TenHocKy</td>
+                            <td>@hk.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                            <td>@hk.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                            <td class="text-center">@hk.SoTinChiToiThieu</td>
+                            <td class="text-center">@hk.SoTinChiToiDa</td>
+                            <td class="text-center">
+                                @if (hk.DangHoatDong) {
+                                    <span class="badge bg-success">Đang hoạt động</span>
+                                } else {
+                                    <span class="badge bg-secondary">Không</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="SuaHocKy" asp-route-id="@hk.Id" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger" onclick="xoaHocKy(@hk.Id, '@hk.TenHocKy')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function xoaHocKy(id, ten) {
+            if (!confirm(`Xóa học kỳ "${ten}"?`)) return;
+            const res = await fetch('/Admin/XoaHocKy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + id
+            });
+            const data = await res.json();
+            if (data.ok) { hienToast('Đã xóa học kỳ!', 'success'); setTimeout(() => location.reload(), 800); }
+            else hienToast('Xóa thất bại!', 'danger');
+        }
+    </script>
+}

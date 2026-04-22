@@ -1,0 +1,117 @@
+@model List<BTLWNC.Models.DangKy>
+@{
+    ViewData["Title"] = "Lịch học kỳ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-calendar-alt me-2 text-info"></i>Lịch học kỳ</h4>
+    <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+        <i class="fas fa-print me-1"></i>In lịch
+    </button>
+</div>
+@Html.Partial("_LastVisit")
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm text-center py-5">
+        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+        <p class="text-muted">Bạn chưa có lịch học nào trong học kỳ này.</p>
+        <a asp-action="DanhSachHocPhan" class="btn btn-primary mx-auto" style="width:200px;">
+            <i class="fas fa-plus me-1"></i>Đăng ký học phần
+        </a>
+    </div>
+}
+else
+{
+    <!-- Chú thích màu -->
+    <div class="mb-3 d-flex gap-3 flex-wrap align-items-center">
+        <strong class="text-muted">Chú thích:</strong>
+        <span><span style="display:inline-block;width:14px;height:14px;background:#dcfce7;border:1px solid #22c55e;border-radius:3px;"></span> Bình thường</span>
+        <span><span style="display:inline-block;width:14px;height:14px;background:#fee2e2;border:1px solid #ef4444;border-radius:3px;"></span> Nghỉ</span>
+        <span><span style="display:inline-block;width:14px;height:14px;background:#fef9c3;border:1px solid #f59e0b;border-radius:3px;"></span> Học bù</span>
+    </div>
+
+    @foreach (var dk in Model.Where(d => d.TrangThai == "Đã đăng ký"))
+    {
+        var lop = dk.LopHoc;
+        <div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+            <div class="card-header d-flex justify-content-between align-items-center"
+                 style="background:linear-gradient(135deg,#1e3c72,#2a5298); color:white; border-radius:12px 12px 0 0;">
+                <div>
+                    <span class="badge bg-light text-primary me-2">@lop?.HocPhan?.MaHP</span>
+                    <strong>@lop?.HocPhan?.TenHP</strong>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-light text-primary me-1">@lop?.MaLop</span>
+                    <span class="badge bg-warning text-dark">@lop?.HocPhan?.SoTinChi TC</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-4">
+                        <small class="text-muted">Giảng viên:</small>
+                        <div class="fw-semibold"><i class="fas fa-user-tie me-1 text-primary"></i>@lop?.GiangVien?.TenGV</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <small class="text-muted">Hình thức:</small>
+                        <div><span class="badge bg-secondary">@lop?.HinhThuc</span></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <small class="text-muted">Đăng ký:</small>
+                        <div class="small text-muted">@dk.ThoiGianDangKy.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                </div>
+
+                @if (lop?.LichHocs?.Any() == true)
+                {
+                    <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" style="border-radius:8px; overflow:hidden;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Thứ</th>
+                                <th>Ca</th>
+                                <th>Tiết</th>
+                                <th>Phòng</th>
+                                <th>Tuần</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th>Học bù</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var lh in lop.LichHocs)
+                        {
+                            var bgRow = lh.TrangThai == "Nghỉ" ? "#fee2e2"
+                                      : lh.TrangThai == "Học bù" ? "#fef9c3"
+                                      : "#f0fdf4";
+                            <tr style="background:@bgRow;">
+                                <td class="fw-semibold">@lh.Thu</td>
+                                <td>
+                                    <span class="badge @(lh.Ca == "Sáng" ? "bg-info text-dark" : lh.Ca == "Chiều" ? "bg-warning text-dark" : "bg-dark")">
+                                        @lh.Ca
+                                    </span>
+                                </td>
+                                <td>Tiết @lh.Tiet</td>
+                                <td><i class="fas fa-door-open me-1 text-muted"></i>@lh.Phong</td>
+                                <td>@(lh.Tuan == 0 ? "Cả kỳ" : "Tuần " + lh.Tuan)</td>
+                                <td class="text-center">
+                                    <span class="badge @(lh.TrangThai == "Nghỉ" ? "bg-danger" : lh.TrangThai == "Học bù" ? "bg-warning text-dark" : "bg-success")">
+                                        @lh.TrangThai
+                                    </span>
+                                </td>
+                                <td>
+                                    @(lh.NgayHocBu.HasValue ? lh.NgayHocBu.Value.ToString("dd/MM/yyyy") : "—")
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0"><i class="fas fa-info-circle me-1"></i>Chưa có lịch học được cập nhật.</p>
+                }
+            </div>
+        </div>
+    }
+}

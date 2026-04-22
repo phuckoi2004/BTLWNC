@@ -1,0 +1,105 @@
+@model List<BTLWNC.Models.KetQuaHocTap>
+@{
+    ViewData["Title"] = "Quản lý Kết quả học tập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-star me-2 text-warning"></i>Quản lý Kết quả học tập</h4>
+    <a asp-action="ThemKetQua" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Thêm kết quả</a>
+</div>
+@Html.Partial("_LastVisit")
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <input type="text" name="maSV" class="form-control" placeholder="Tìm theo mã SV, tên..." />
+            </div>
+            <div class="col-md-3">
+                <select name="hocKyId" asp-items="ViewBag.DanhSachHocKy" class="form-select">
+                    <option value="">-- Tất cả học kỳ --</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i>Tìm</button>
+                <a asp-action="DanhSachKetQua" class="btn btn-outline-secondary ms-1"><i class="fas fa-undo"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-warning">
+                <tr>
+                    <th>Sinh viên</th>
+                    <th>Học phần</th>
+                    <th>Học kỳ</th>
+                    <th class="text-center">TC</th>
+                    <th class="text-center">Điểm 10</th>
+                    <th class="text-center">Điểm 4</th>
+                    <th class="text-center">Điểm chữ</th>
+                    <th class="text-center">Kết quả</th>
+                    <th>Cập nhật</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var kq in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="fw-semibold">@kq.SinhVien?.HoTen</div>
+                        <small class="text-muted">@kq.SinhVien?.MaSV</small>
+                    </td>
+                    <td>
+                        <div>@kq.TenHocPhan</div>
+                        <small class="text-muted">@kq.MaHocPhan</small>
+                    </td>
+                    <td><small>@kq.HocKy?.TenHocKy</small></td>
+                    <td class="text-center">@kq.SoTinChi</td>
+                    <td class="text-center">@(kq.DiemThang10?.ToString("0.00") ?? "—")</td>
+                    <td class="text-center">@(kq.DiemThang4?.ToString("0.00") ?? "—")</td>
+                    <td class="text-center">
+                        <span class="badge @(kq.DiemChu == "F" ? "bg-danger" : kq.DiemChu?.StartsWith("A") == true ? "bg-success" : "bg-warning text-dark") fs-6">
+                            @(kq.DiemChu ?? "—")
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        @if (kq.DaQuaMon)
+                        { <span class="badge bg-success">Đạt</span> }
+                        else
+                        { <span class="badge bg-danger">Không đạt</span> }
+                    </td>
+                    <td><small class="text-muted">@kq.NgayCapNhat.ToString("dd/MM/yyyy")</small></td>
+                    <td class="text-center">
+                        <a asp-action="SuaKetQua" asp-route-id="@kq.Id" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="xoaKQ(@kq.Id)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function xoaKQ(id) {
+        if (!confirm('Xóa kết quả này?')) return;
+        const res = await fetch('/Admin/XoaKetQua', {
+            method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'id=' + id
+        });
+        const d = await res.json();
+        if (d.ok) { hienToast('Đã xóa!', 'success'); setTimeout(() => location.reload(), 800); }
+        else hienToast('Xóa thất bại!', 'danger');
+    }
+</script>
+}

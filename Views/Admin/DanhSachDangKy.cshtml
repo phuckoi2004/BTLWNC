@@ -1,0 +1,132 @@
+@model List<BTLWNC.Models.DangKy>
+@{
+    ViewData["Title"] = "Quản lý Đăng ký";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fas fa-clipboard-list me-2" style="color:#8b5cf6"></i>Quản lý Đăng ký học phần</h4>
+    <div>
+        <span class="badge bg-success me-1">Đã ĐK: @Model.Count(d => d.TrangThai == "Đã đăng ký")</span>
+        <span class="badge bg-secondary">Đã huỷ: @Model.Count(d => d.TrangThai == "Đã hủy")</span>
+    </div>
+</div>
+@Html.Partial("_LastVisit")
+<div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="tuKhoa" class="form-control" placeholder="Tìm theo mã SV, tên sinh viên..." />
+            </div>
+            <div class="col-md-3">
+                <select name="trangThai" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="Đã đăng ký" selected="@(ViewBag.TrangThai == "Đã đăng ký")">Đã đăng ký</option>
+                    <option value="Đã hủy" selected="@(ViewBag.TrangThai == "Đã hủy")">Đã hủy</option>
+                    <option value="Chờ xử lý" selected="@(ViewBag.TrangThai == "Chờ xử lý")">Chờ xử lý</option>
+                    <option value="Từ chối" selected="@(ViewBag.TrangThai == "Từ chối")">Từ chối</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i>Tìm</button>
+                <a asp-action="DanhSachDangKy" class="btn btn-outline-secondary ms-1"><i class="fas fa-undo"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius:12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead style="background:#8b5cf6; color:white;">
+                <tr>
+                    <th>#</th>
+                    <th>Sinh viên</th>
+                    <th>Lớp học</th>
+                    <th>Học phần</th>
+                    <th>Thời gian ĐK</th>
+                    <th>Thời gian huỷ</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-center">Đổi trạng thái</th>
+                    <th class="text-center">Xóa</th>
+                </tr>
+            </thead>
+            <tbody>
+            @{ int stt = 1; }
+            @foreach (var dk in Model)
+            {
+                <tr id="row-dk-@dk.Id" class="@(dk.TrangThai == "Đã hủy" ? "table-secondary" : "")">
+                    <td>@stt++</td>
+                    <td>
+                        <div class="fw-semibold">@dk.SinhVien?.HoTen</div>
+                        <small class="text-muted">@dk.SinhVien?.MaSV</small>
+                    </td>
+                    <td><span class="badge bg-warning text-dark">@dk.LopHoc?.MaLop</span></td>
+                    <td><small>@dk.LopHoc?.HocPhan?.TenHP</small></td>
+                    <td><small>@dk.ThoiGianDangKy.ToString("dd/MM/yyyy HH:mm")</small></td>
+                    <td><small class="text-muted">@(dk.ThoiGianHuy?.ToString("dd/MM/yyyy HH:mm") ?? "—")</small></td>
+                    <td class="text-center" id="ts-@dk.Id">
+                        <span class="badge @(dk.TrangThai == "Đã đăng ký" ? "bg-success" : dk.TrangThai == "Đã hủy" ? "bg-secondary" : "bg-warning text-dark")">
+                            @dk.TrangThai
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-success" onclick="doiTT(@dk.Id, 'Đã đăng ký')" title="Chấp nhận">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="doiTT(@dk.Id, 'Đã hủy')" title="Huỷ">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="doiTT(@dk.Id, 'Từ chối')" title="Từ chối">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-danger" onclick="xoaDK(@dk.Id, '@dk.SinhVien?.HoTen')" title="Xóa vĩnh viễn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function xoaDK(id, ten) {
+        if (!confirm(`Xóa vĩnh viễn đăng ký của "${ten}"?\nSĩ số và tín chỉ sẽ được hoàn lại tự động.`)) return;
+        const res = await fetch('/Admin/XoaDangKy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + id
+        });
+        const d = await res.json();
+        if (d.ok) {
+            hienToast('Đã xóa đăng ký!', 'success');
+            document.getElementById('row-dk-' + id)?.remove();
+        } else {
+            hienToast(d.msg || 'Xóa thất bại!', 'danger');
+        }
+    }
+
+    async function doiTT(id, trangThai) {
+        const res = await fetch('/Admin/DoiTrangThaiDangKy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `id=${id}&trangThai=${encodeURIComponent(trangThai)}`
+        });
+        const d = await res.json();
+        if (d.ok) {
+            const mau = trangThai === 'Đã đăng ký' ? 'bg-success' : trangThai === 'Đã hủy' ? 'bg-secondary' : 'bg-warning text-dark';
+            document.getElementById('ts-' + id).innerHTML = `<span class="badge ${mau}">${trangThai}</span>`;
+            hienToast(`Đã đổi thành "${trangThai}"`, 'success');
+        } else hienToast('Lỗi!', 'danger');
+    }
+</script>
+}

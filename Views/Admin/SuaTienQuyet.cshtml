@@ -1,0 +1,46 @@
+﻿@model BTLWNC.Models.HocPhanTienQuyet
+@{
+    ViewData["Title"] = "S?a ti?n quy?t";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-header bg-primary text-white fw-bold" style="border-radius:12px 12px 0 0;">
+                <i class="fas fa-edit me-2"></i>Sửa tiên quyết
+            </div>
+            <div class="card-body p-4">
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                {
+                    <div class="alert alert-danger">
+                        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form asp-action="SuaTienQuyet" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">H?c ph?n</label>
+                        <select name="HocPhanId" class="form-select" asp-items="ViewBag.DanhSachHocPhan"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Học phần tiên quyết</label>
+                        <select name="HocPhanTienQuyetId" class="form-select" asp-items="ViewBag.DanhSachMon"></select>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input asp-for="IsBatBuoc" class="form-check-input" id="isBatBuoc" />
+                        <label class="form-check-label" for="isBatBuoc">Bắt buộc</label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Lưu</button>
+                        <a asp-action="DanhSachTienQuyet" class="btn btn-outline-secondary">Quay lại</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

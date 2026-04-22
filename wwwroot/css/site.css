@@ -1,0 +1,258 @@
+/* ========================================================
+   BTL Ðãng k? H?c ph?n - Custom CSS
+   ======================================================== */
+
+/* ?? Bi?n màu ?? */
+:root {
+    --primary: #1e3c72;
+    --secondary: #2a5298;
+    --accent: #3b82f6;
+}
+
+/* ?? Reset & Base ?? */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+}
+
+/* ?? Scrollbar ?? */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 3px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary);
+    }
+
+/* ?? Navbar ?? */
+.navbar-brand {
+    font-size: 1.1rem;
+    letter-spacing: .5px;
+}
+
+.nav-link {
+    font-size: .9rem;
+    transition: .15s;
+}
+
+    .nav-link:hover {
+        opacity: .85;
+    }
+
+/* ?? Sidebar (Admin) ?? */
+.sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    position: fixed;
+    top: 56px;
+    left: 0;
+    z-index: 100;
+    overflow-y: auto;
+}
+
+/* ?? Card chung ?? */
+.card {
+    border-radius: 12px !important;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* ?? B?ng ?? */
+.table th {
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+.table td {
+    font-size: .9rem;
+    vertical-align: middle;
+}
+
+/* ?? Button ?? */
+.btn {
+    border-radius: 8px;
+    font-size: .875rem;
+}
+
+.btn-lg {
+    border-radius: 10px;
+}
+
+.btn-sm {
+    border-radius: 6px;
+}
+
+/* ?? Form ?? */
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+    }
+
+/* ?? Badge ?? */
+.badge {
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+/* ?? Alert ?? */
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+/* ?? Modal ?? */
+.modal-content {
+    border: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.modal-header {
+    border-bottom: none;
+}
+
+.modal-footer {
+    border-top: none;
+}
+
+/* ?? Toast ?? */
+.toast {
+    border-radius: 10px;
+    min-width: 280px;
+}
+
+/* ?? Hover card animation ?? */
+.card-hover {
+    transition: transform .2s ease, box-shadow .2s ease;
+    cursor: pointer;
+}
+
+    .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .12) !important;
+    }
+
+/* ?? L?ch h?c theo tu?n - màu ca h?c ?? */
+.lich-sang {
+    background-color: #dbeafe;
+    border-left: 4px solid #3b82f6;
+}
+
+.lich-chieu {
+    background-color: #fef9c3;
+    border-left: 4px solid #f59e0b;
+}
+
+.lich-toi {
+    background-color: #e9d5ff;
+    border-left: 4px solid #8b5cf6;
+}
+
+.lich-nghi {
+    background-color: #fee2e2;
+    border-left: 4px solid #ef4444;
+}
+
+.lich-bu {
+    background-color: #fef9c3;
+    border-left: 4px solid #f59e0b;
+}
+
+/* ?? Progress bar ?? */
+.progress {
+    border-radius: 10px;
+    background: #e2e8f0;
+}
+
+.progress-bar {
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+/* ?? Avatar placeholder ?? */
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .85rem;
+}
+
+/* ?? Validation ?? */
+.field-validation-error {
+    font-size: .8rem;
+    color: #dc2626;
+}
+
+input.input-validation-error, select.input-validation-error {
+    border-color: #dc2626 !important;
+    background-image: none;
+}
+
+/* ?? Loading spinner overlay ?? */
+#loadingOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,.7);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+    #loadingOverlay.show {
+        display: flex;
+    }
+
+/* ?? Responsive ?? */
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: .82rem;
+    }
+
+    .card-body {
+        padding: 1rem !important;
+    }
+
+    h4 {
+        font-size: 1.1rem;
+    }
+}
+
+/* ?? Print ?? */
+@media print {
+    .navbar, .btn, .modal, form {
+        display: none !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+}

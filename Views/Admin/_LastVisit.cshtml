@@ -1,0 +1,7 @@
+﻿@{
+    var last = ViewBag.LastVisit as string ?? "Chưa truy cập";
+}
+<div class="d-inline-flex align-items-center ms-2">
+    <small class="text-muted me-2">Lần truy cập cuối cùng:</small>
+    <span class="badge bg-info text-dark">@last</span>
+</div>

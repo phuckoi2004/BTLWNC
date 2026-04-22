@@ -1,0 +1,215 @@
+@model BTLWNC.Models.KetQuaHocTap
+@{
+    bool laThemMoi = Model == null || Model.Id == 0;
+    ViewData["Title"] = laThemMoi ? "Thêm kết quả học tập" : "Sửa kết quả học tập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm" style="border-radius:12px;">
+            <div class="card-header bg-warning text-dark fw-bold" style="border-radius:12px 12px 0 0;">
+                <i class="fas fa-@(laThemMoi ? "plus" : "edit") me-2"></i>@ViewData["Title"]
+            </div>
+            <div class="card-body p-4">
+
+                @if (TempData["LoiKetQua"] != null)
+                {
+                    <div class="alert alert-danger"><i class="fas fa-exclamation-circle me-2"></i>@TempData["LoiKetQua"]</div>
+                }
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                {
+                    <div class="alert alert-danger">
+                        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div><i class="fas fa-exclamation-circle me-1"></i>@err.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                @if (laThemMoi)
+                {
+                    <form asp-action="ThemKetQua" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="UserId" class="form-label fw-semibold">Sinh viên <span class="text-danger">*</span></label>
+                                <select asp-for="UserId" asp-items="ViewBag.DanhSachSinhVien" class="form-select" required>
+                                    <option value="">-- Chọn sinh viên --</option>
+                                </select>
+                                <span asp-validation-for="UserId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="HocPhanId" class="form-label fw-semibold">Học phần <span class="text-danger">*</span></label>
+                                <select asp-for="HocPhanId" asp-items="ViewBag.DanhSachHocPhan" class="form-select" id="selHocPhan" required>
+                                    <option value="">-- Chọn học phần --</option>
+                                </select>
+                                <span asp-validation-for="HocPhanId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="HocKyId" class="form-label fw-semibold">Học kỳ <span class="text-danger">*</span></label>
+                                <select asp-for="HocKyId" asp-items="ViewBag.DanhSachHocKy" class="form-select" required>
+                                    <option value="">-- Chọn học kỳ --</option>
+                                </select>
+                                <span asp-validation-for="HocKyId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="DiemThang10" class="form-label fw-semibold">Điểm hệ 10</label>
+                                <input asp-for="DiemThang10" id="diem10" type="number" step="0.01" min="0" max="10"
+                                       class="form-control" placeholder="0.00 - 10.00"
+                                       oninput="tinhDiem(this.value)" />
+                                <span asp-validation-for="DiemThang10" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="DiemThang4" class="form-label fw-semibold">Điểm hệ 4</label>
+                                <input asp-for="DiemThang4" id="diem4" type="number" step="0.01" min="0" max="4"
+                                       class="form-control" placeholder="Tự tính..." readonly />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="DiemChu" class="form-label fw-semibold">Điểm chữ</label>
+                                <input asp-for="DiemChu" id="diemChu" class="form-control" readonly placeholder="Tự tính..." />
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-end">
+                                <div class="form-check form-switch mb-2">
+                                    <input type="hidden" name="DaQuaMon" value="false" />
+                                    <input asp-for="DaQuaMon" type="checkbox" class="form-check-input" role="switch" id="swQua" value="true" />
+                                    <label class="form-check-label fw-semibold" for="swQua">Đã qua môn</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="GhiChu" class="form-label fw-semibold">Ghi chú</label>
+                                <textarea asp-for="GhiChu" class="form-control" rows="2" placeholder="Ghi chú thêm (nếu có)..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning text-dark fw-semibold">
+                                <i class="fas fa-save me-1"></i>Lưu kết quả
+                            </button>
+                            <a asp-action="DanhSachKetQua" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại
+                            </a>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="SuaKetQua" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Sinh viên</label>
+                                <div class="form-control-plaintext fw-semibold">@Model.SinhVien?.HoTen<br /><small class="text-muted">@Model.SinhVien?.MaSV</small></div>
+                                <input type="hidden" asp-for="UserId" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Học phần</label>
+                                <div class="form-control-plaintext">@Model.TenHocPhan<br /><small class="text-muted">@Model.MaHocPhan</small></div>
+                                <input type="hidden" asp-for="HocPhanId" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Học kỳ</label>
+                                <div class="form-control-plaintext">@Model.HocKy?.TenHocKy</div>
+                                <input type="hidden" asp-for="HocKyId" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="DiemThang10" class="form-label fw-semibold"></label>
+                                <input asp-for="DiemThang10" id="diem10" type="number" step="0.01" min="0" max="10"
+                                       class="form-control" placeholder="0.00 - 10.00"
+                                       oninput="tinhDiem(this.value)" />
+                                <span asp-validation-for="DiemThang10" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="DiemThang4" class="form-label fw-semibold"></label>
+                                <input asp-for="DiemThang4" id="diem4" type="number" step="0.01" min="0" max="4"
+                                       class="form-control" placeholder="Tự tính..." readonly />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="DiemChu" class="form-label fw-semibold"></label>
+                                <input asp-for="DiemChu" id="diemChu" class="form-control" readonly placeholder="Tự tính..." />
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-end">
+                                <div class="form-check form-switch mb-2">
+                                    <input type="hidden" name="DaQuaMon" value="false" />
+                                    <input asp-for="DaQuaMon" type="checkbox" class="form-check-input" role="switch" id="swQua" />
+                                    <label asp-for="DaQuaMon" class="form-check-label fw-semibold" for="swQua">Đã qua môn</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="GhiChu" class="form-label fw-semibold"></label>
+                                <textarea asp-for="GhiChu" class="form-control" rows="2" placeholder="Ghi chú thêm (nếu có)..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning text-dark fw-semibold">
+                                <i class="fas fa-save me-1"></i>Lưu kết quả
+                            </button>
+                            <a asp-action="DanhSachKetQua" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại
+                            </a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tự động tính điểm hệ 4 và điểm chữ từ điểm hệ 10
+        function tinhDiem(diem10Str) {
+            const d = parseFloat(diem10Str);
+            const di4El = document.getElementById('diem4');
+            const dcEl = document.getElementById('diemChu');
+            const sw = document.getElementById('swQua');
+
+            if (isNaN(d) || d < 0 || d > 10) {
+                if (di4El) di4El.value = '';
+                if (dcEl) dcEl.value = '';
+                if (sw) sw.checked = false;
+                return;
+            }
+
+            let diem4, diemChu, quaMon;
+
+            if (d >= 9.0)       { diem4 = 4.0; diemChu = 'A+'; quaMon = true; }
+            else if (d >= 8.5)  { diem4 = 4.0; diemChu = 'A';  quaMon = true; }
+            else if (d >= 8.0)  { diem4 = 3.5; diemChu = 'B+'; quaMon = true; }
+            else if (d >= 7.0)  { diem4 = 3.0; diemChu = 'B';  quaMon = true; }
+            else if (d >= 6.5)  { diem4 = 2.5; diemChu = 'C+'; quaMon = true; }
+            else if (d >= 5.5)  { diem4 = 2.0; diemChu = 'C';  quaMon = true; }
+            else if (d >= 5.0)  { diem4 = 1.5; diemChu = 'D+'; quaMon = true; }
+            else if (d >= 4.0)  { diem4 = 1.0; diemChu = 'D';  quaMon = true; }
+            else                 { diem4 = 0.0; diemChu = 'F';  quaMon = false; }
+
+            if (di4El) di4El.value = diem4.toFixed(1);
+            if (dcEl) dcEl.value = diemChu;
+            if (sw) sw.checked = quaMon;
+        }
+
+        // Compute initial values when editing page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            const inp = document.getElementById('diem10');
+            if (inp) tinhDiem(inp.value);
+        });
+    </script>
+}
